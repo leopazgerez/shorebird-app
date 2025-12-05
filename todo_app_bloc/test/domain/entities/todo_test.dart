@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
 
 void main() {
@@ -13,14 +13,26 @@ void main() {
       expect(tTodo.props, ['1', 'Test Todo', false]);
     });
 
-    test('should return a Todo with updated properties when copyWith is called', () {
-      final updatedTodo = tTodo.copyWith(isCompleted: true, title: 'Updated Todo');
-      expect(updatedTodo, const Todo(id: '1', title: 'Updated Todo', isCompleted: true));
-    });
+    test(
+      'should return a Todo with updated properties when copyWith is called',
+      () {
+        final updatedTodo = tTodo.copyWith(
+          isCompleted: true,
+          title: 'Updated Todo',
+        );
+        expect(
+          updatedTodo,
+          const Todo(id: '1', title: 'Updated Todo', isCompleted: true),
+        );
+      },
+    );
 
-    test('should return a Todo with original properties when copyWith is called with null values', () {
-      final updatedTodo = tTodo.copyWith();
-      expect(updatedTodo, tTodo);
-    });
+    test(
+      'should return a Todo with original properties when copyWith is called with null values',
+      () {
+        final updatedTodo = tTodo.copyWith();
+        expect(updatedTodo, tTodo);
+      },
+    );
   });
 }
