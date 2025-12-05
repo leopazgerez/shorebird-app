@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
@@ -8,7 +10,7 @@ part 'todo_state.dart';
 
 class TodoBloc extends Bloc<TodoEvent, TodoState> {
   final TodoRepository _todoRepository;
-  bool _showingTrash = false; // Keep track of current view context
+  bool _showingTrash = false;
 
   TodoBloc({required TodoRepository todoRepository})
     : _todoRepository = todoRepository,
@@ -34,27 +36,35 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
         title: event.title,
         description: event.description,
       );
+
+      await Future.delayed(const Duration(milliseconds: 500));
       await _todoRepository.addTodo(newTodo);
+
+      event.completer?.complete();
       await _loadData(emit);
     } catch (e) {
-      emit(TodoLoadFailure(e.toString()));
+      event.completer?.completeError(e);
     }
   }
 
   Future<void> _onUpdateTodo(UpdateTodo event, Emitter<TodoState> emit) async {
     try {
+      await Future.delayed(const Duration(milliseconds: 500));
       await _todoRepository.updateTodo(event.todo);
+      event.completer?.complete();
       await _loadData(emit);
     } catch (e) {
-      emit(TodoLoadFailure(e.toString()));
+      event.completer?.completeError(e);
     }
   }
 
   Future<void> _onDeleteTodo(DeleteTodo event, Emitter<TodoState> emit) async {
     try {
       await _todoRepository.deleteTodo(event.id);
+      event.completer?.complete();
       await _loadData(emit);
     } catch (e) {
+      event.completer?.completeError(e);
       emit(TodoLoadFailure(e.toString()));
     }
   }
@@ -65,8 +75,10 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
   ) async {
     try {
       await _todoRepository.deleteTodoForever(event.id);
+      event.completer?.complete();
       await _loadData(emit);
     } catch (e) {
+      event.completer?.completeError(e);
       emit(TodoLoadFailure(e.toString()));
     }
   }
@@ -78,8 +90,10 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
     try {
       final restoredTodo = event.todo.copyWith(isDeleted: false);
       await _todoRepository.updateTodo(restoredTodo);
+      event.completer?.complete();
       await _loadData(emit);
     } catch (e) {
+      event.completer?.completeError(e);
       emit(TodoLoadFailure(e.toString()));
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todo_app_bloc/core/navigation/navigation_service.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
 import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
 
@@ -19,7 +20,7 @@ class TrashScreen extends StatelessWidget {
           onPressed: () {
             // Load normal todos when going back
             context.read<TodoBloc>().add(const LoadTodos(showDeleted: false));
-            Navigator.pop(context);
+            NavigationService.instance.goBack();
           },
         ),
       ),

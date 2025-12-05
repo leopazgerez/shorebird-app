@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todo_app_bloc/core/navigation/navigation_service.dart';
+import 'package:todo_app_bloc/core/utils/api_handler.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
 import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
-import 'package:todo_app_bloc/presentation/screens/todo_detail_screen.dart';
-import 'package:todo_app_bloc/presentation/screens/trash_screen.dart';
 
 class TodoScreen extends StatelessWidget {
   const TodoScreen({super.key});
@@ -17,44 +17,46 @@ class TodoScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const TrashScreen()),
-              );
+              NavigationService.instance.goToTrash();
             },
             tooltip: 'Papelera',
           ),
         ],
       ),
+      // Usamos BlocBuilder para obtener el estado y ApiHandler para construir la vista
       body: BlocBuilder<TodoBloc, TodoState>(
         builder: (context, state) {
-          if (state is TodoLoadInProgress) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (state is TodoLoadSuccess) {
-            final todos = state.todos;
-            if (todos.isEmpty) {
-              return const Center(child: Text('Empieza añadiendo una tarea!'));
-            }
-            return ListView.builder(
-              itemCount: todos.length,
-              itemBuilder: (context, index) {
-                final todo = todos[index];
-                return _TodoItem(todo: todo);
-              },
-            );
-          } else if (state is TodoLoadFailure) {
-            return Center(child: Text(state.message));
-          } else {
-            return const Center(child: Text('Estado desconocido'));
-          }
+          return ApiHandler.buildLoadView(
+            isLoading: state is TodoLoadInProgress,
+            errorMessage: state is TodoLoadFailure ? state.message : null,
+            onRetry: () => context.read<TodoBloc>().add(const LoadTodos()),
+            onSuccess: () {
+              // Aquí recuperamos los datos del estado exitoso
+              final todos = (state is TodoLoadSuccess) ? state.todos : <Todo>[];
+              
+              if (todos.isEmpty) {
+                return const Center(child: Text('Empieza añadiendo una tarea!'));
+              }
+              
+              return ListView.builder(
+                itemCount: todos.length,
+                itemBuilder: (context, index) {
+                  final todo = todos[index];
+                  return _TodoItem(todo: todo);
+                },
+              );
+            },
+          );
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const TodoDetailScreen()),
-          );
+        onPressed: () async {
+          final result = await NavigationService.instance.goToDetail();
+          if (result == true && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Tarea guardada exitosamente')),
+            );
+          }
         },
         child: const Icon(Icons.add),
       ),
@@ -89,10 +91,7 @@ class _TodoItem extends StatelessWidget {
           ? Text(todo.description, maxLines: 1, overflow: TextOverflow.ellipsis)
           : null,
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => TodoDetailScreen(todo: todo)),
-        );
+        NavigationService.instance.goToDetail(todo: todo);
       },
       trailing: IconButton(
         icon: const Icon(Icons.delete),
