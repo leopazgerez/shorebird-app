@@ -10,7 +10,8 @@ void main() {
     });
 
     test('should have correct props', () {
-      expect(tTodo.props, ['1', 'Test Todo', false]);
+      // id, title, description, isCompleted, isDeleted
+      expect(tTodo.props, ['1', 'Test Todo', '', false, false]);
     });
 
     test(
@@ -19,10 +20,18 @@ void main() {
         final updatedTodo = tTodo.copyWith(
           isCompleted: true,
           title: 'Updated Todo',
+          description: 'New Desc',
+          isDeleted: true,
         );
         expect(
           updatedTodo,
-          const Todo(id: '1', title: 'Updated Todo', isCompleted: true),
+          const Todo(
+            id: '1',
+            title: 'Updated Todo',
+            description: 'New Desc',
+            isCompleted: true,
+            isDeleted: true,
+          ),
         );
       },
     );

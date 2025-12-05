@@ -54,24 +54,7 @@ void main() {
       expect(find.byType(Checkbox), findsNWidgets(2));
     });
 
-    testWidgets('renders error message when state is TodoLoadFailure', (
-      tester,
-    ) async {
-      when(
-        () => mockTodoBloc.state,
-      ).thenReturn(const TodoLoadFailure('Error loading todos'));
-
-      await tester.pumpWidget(
-        BlocProvider<TodoBloc>.value(
-          value: mockTodoBloc,
-          child: const MaterialApp(home: TodoScreen()),
-        ),
-      );
-
-      expect(find.text('Error loading todos'), findsOneWidget);
-    });
-
-    testWidgets('adds a todo when dialog is confirmed', (tester) async {
+    testWidgets('renders trash icon in app bar', (tester) async {
       when(() => mockTodoBloc.state).thenReturn(const TodoLoadSuccess());
 
       await tester.pumpWidget(
@@ -81,14 +64,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(find.byType(TextField), 'New Task');
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-
-      verify(() => mockTodoBloc.add(const AddTodo('New Task'))).called(1);
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
     });
   });
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
 import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
+import 'package:todo_app_bloc/presentation/screens/todo_detail_screen.dart';
+import 'package:todo_app_bloc/presentation/screens/trash_screen.dart';
 
 class TodoScreen extends StatelessWidget {
   const TodoScreen({super.key});
@@ -9,13 +11,30 @@ class TodoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('To-Do List')),
+      appBar: AppBar(
+        title: const Text('Mis Tareas'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const TrashScreen()),
+              );
+            },
+            tooltip: 'Papelera',
+          ),
+        ],
+      ),
       body: BlocBuilder<TodoBloc, TodoState>(
         builder: (context, state) {
           if (state is TodoLoadInProgress) {
             return const Center(child: CircularProgressIndicator());
           } else if (state is TodoLoadSuccess) {
             final todos = state.todos;
+            if (todos.isEmpty) {
+              return const Center(child: Text('Empieza añadiendo una tarea!'));
+            }
             return ListView.builder(
               itemCount: todos.length,
               itemBuilder: (context, index) {
@@ -26,42 +45,18 @@ class TodoScreen extends StatelessWidget {
           } else if (state is TodoLoadFailure) {
             return Center(child: Text(state.message));
           } else {
-            return const Center(child: Text('Start by adding a task!'));
+            return const Center(child: Text('Estado desconocido'));
           }
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddTodoDialog(context),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const TodoDetailScreen()),
+          );
+        },
         child: const Icon(Icons.add),
-      ),
-    );
-  }
-
-  Future<void> _showAddTodoDialog(BuildContext context) async {
-    final textController = TextEditingController();
-    await showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add Todo'),
-        content: TextField(
-          controller: textController,
-          decoration: const InputDecoration(hintText: 'Enter task title'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (textController.text.isNotEmpty) {
-                context.read<TodoBloc>().add(AddTodo(textController.text));
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('Add'),
-          ),
-        ],
       ),
     );
   }
@@ -87,8 +82,18 @@ class _TodoItem extends StatelessWidget {
         todo.title,
         style: TextStyle(
           decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
+          fontWeight: FontWeight.bold,
         ),
       ),
+      subtitle: todo.description.isNotEmpty
+          ? Text(todo.description, maxLines: 1, overflow: TextOverflow.ellipsis)
+          : null,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => TodoDetailScreen(todo: todo)),
+        );
+      },
       trailing: IconButton(
         icon: const Icon(Icons.delete),
         onPressed: () {

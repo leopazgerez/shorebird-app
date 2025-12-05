@@ -16,16 +16,24 @@ class TodoRepositoryImpl implements TodoRepository {
   Future<void> addTodo(Todo todo) async {
     final db = await _databaseHelper.database;
     final newTodo = todo.copyWith(id: _uuid.v4());
-
-    final todoMap = TodoModel.fromEntity(newTodo).toJson();
-
-    todoMap['isCompleted'] = (todoMap['isCompleted'] == true) ? 1 : 0;
-
-    await db.insert('todos', todoMap);
+    await db.insert('todos', TodoModel.fromEntity(newTodo).toJson());
   }
 
   @override
   Future<void> deleteTodo(String id) async {
+    // Soft delete
+    final db = await _databaseHelper.database;
+    await db.update(
+      'todos',
+      {'isDeleted': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  @override
+  Future<void> deleteTodoForever(String id) async {
+    // Hard delete
     final db = await _databaseHelper.database;
     await db.delete('todos', where: 'id = ?', whereArgs: [id]);
   }
@@ -34,20 +42,19 @@ class TodoRepositoryImpl implements TodoRepository {
   Future<List<Todo>> getTodos() async {
     final db = await _databaseHelper.database;
     final List<Map<String, dynamic>> maps = await db.query('todos');
-
     return List.generate(maps.length, (i) {
-      final map = Map<String, dynamic>.from(maps[i]);
-      map['isCompleted'] = (map['isCompleted'] == 1);
-      return TodoModel.fromJson(map);
+      return TodoModel.fromJson(maps[i]);
     });
   }
 
   @override
   Future<void> updateTodo(Todo todo) async {
     final db = await _databaseHelper.database;
-    final todoMap = TodoModel.fromEntity(todo).toJson();
-    todoMap['isCompleted'] = (todoMap['isCompleted'] == true) ? 1 : 0;
-
-    await db.update('todos', todoMap, where: 'id = ?', whereArgs: [todo.id]);
+    await db.update(
+      'todos',
+      TodoModel.fromEntity(todo).toJson(),
+      where: 'id = ?',
+      whereArgs: [todo.id],
+    );
   }
 }

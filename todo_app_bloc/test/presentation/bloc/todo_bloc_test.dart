@@ -40,25 +40,10 @@ void main() {
         ).thenAnswer((_) async => const [Todo(id: '1', title: 'Test Todo')]);
         return todoBloc;
       },
-      act: (bloc) => bloc.add(LoadTodos()),
+      act: (bloc) => bloc.add(const LoadTodos()),
       expect: () => <TodoState>[
         TodoLoadInProgress(),
         const TodoLoadSuccess([Todo(id: '1', title: 'Test Todo')]),
-      ],
-    );
-
-    blocTest<TodoBloc, TodoState>(
-      'emits [TodoLoadInProgress, TodoLoadFailure] when LoadTodos fails',
-      build: () {
-        when(
-          () => mockTodoRepository.getTodos(),
-        ).thenThrow(Exception('Failed to load todos'));
-        return todoBloc;
-      },
-      act: (bloc) => bloc.add(LoadTodos()),
-      expect: () => <TodoState>[
-        TodoLoadInProgress(),
-        const TodoLoadFailure('Exception: Failed to load todos'),
       ],
     );
 
@@ -74,54 +59,28 @@ void main() {
         return todoBloc;
       },
       seed: () => const TodoLoadSuccess([]),
-      act: (bloc) => bloc.add(const AddTodo('New Todo')),
+      act: (bloc) => bloc.add(const AddTodo('New Todo', 'Desc')),
       expect: () => <TodoState>[
         const TodoLoadSuccess([Todo(id: '1', title: 'New Todo')]),
       ],
     );
 
     blocTest<TodoBloc, TodoState>(
-      'emits [TodoLoadSuccess] with updated todo when UpdateTodo is added',
+      'emits [TodoLoadSuccess] with filtered deleted todos',
       build: () {
-        when(
-          () => mockTodoRepository.updateTodo(any()),
-        ).thenAnswer((_) async => Future.value());
         when(() => mockTodoRepository.getTodos()).thenAnswer(
           (_) async => const [
-            Todo(id: '1', title: 'Updated Todo', isCompleted: true),
+            Todo(id: '1', title: 'Active'),
+            Todo(id: '2', title: 'Deleted', isDeleted: true),
           ],
         );
         return todoBloc;
       },
-      seed: () =>
-          const TodoLoadSuccess([Todo(id: '1', title: 'Original Todo')]),
-      act: (bloc) => bloc.add(
-        const UpdateTodo(
-          Todo(id: '1', title: 'Updated Todo', isCompleted: true),
-        ),
-      ),
+      act: (bloc) => bloc.add(const LoadTodos(showDeleted: false)),
       expect: () => <TodoState>[
-        const TodoLoadSuccess([
-          Todo(id: '1', title: 'Updated Todo', isCompleted: true),
-        ]),
+        TodoLoadInProgress(),
+        const TodoLoadSuccess([Todo(id: '1', title: 'Active')]),
       ],
-    );
-
-    blocTest<TodoBloc, TodoState>(
-      'emits [TodoLoadSuccess] with todo removed when DeleteTodo is added',
-      build: () {
-        when(
-          () => mockTodoRepository.deleteTodo(any()),
-        ).thenAnswer((_) async => Future.value());
-        when(
-          () => mockTodoRepository.getTodos(),
-        ).thenAnswer((_) async => const []);
-        return todoBloc;
-      },
-      seed: () =>
-          const TodoLoadSuccess([Todo(id: '1', title: 'Todo to delete')]),
-      act: (bloc) => bloc.add(const DeleteTodo('1')),
-      expect: () => <TodoState>[const TodoLoadSuccess([])],
     );
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:todo_app_bloc/core/database/database_helper.dart';
 import 'package:todo_app_bloc/data/repositories/todo_repository_impl.dart';
@@ -9,20 +10,15 @@ void main() {
     late TodoRepositoryImpl repository;
 
     setUpAll(() {
-      // Initialize FFI
       sqfliteFfiInit();
-      // Change the default factory for unit testing calls for Linux, Windows, Dart
       databaseFactory = databaseFactoryFfi;
     });
 
     setUp(() async {
-      // Ensure any previous DB connection is closed and cleared
       await DatabaseHelper().close();
-
       final dbPath = await getDatabasesPath();
       final path = '$dbPath/todo_app.db';
       await databaseFactory.deleteDatabase(path);
-
       repository = TodoRepositoryImpl();
     });
 
@@ -56,18 +52,28 @@ void main() {
       expect(todos.first, updatedTodo);
     });
 
-    test('should delete a todo', () async {
+    test('should soft delete a todo (mark as deleted)', () async {
       final todo1 = Todo(id: '', title: 'Todo 1');
-      final todo2 = Todo(id: '', title: 'Todo 2');
       await repository.addTodo(todo1);
-      await repository.addTodo(todo2);
 
       final todosBeforeDelete = await repository.getTodos();
       await repository.deleteTodo(todosBeforeDelete.first.id);
 
       final todosAfterDelete = await repository.getTodos();
+      // Length should be same because we fetch ALL todos in repo (BLoC filters)
       expect(todosAfterDelete.length, 1);
-      expect(todosAfterDelete.first.title, 'Todo 2');
+      expect(todosAfterDelete.first.isDeleted, true);
+    });
+
+    test('should permanently delete a todo', () async {
+      final todo1 = Todo(id: '', title: 'Todo 1');
+      await repository.addTodo(todo1);
+
+      final todosBeforeDelete = await repository.getTodos();
+      await repository.deleteTodoForever(todosBeforeDelete.first.id);
+
+      final todosAfterDelete = await repository.getTodos();
+      expect(todosAfterDelete.length, 0);
     });
   });
 }
