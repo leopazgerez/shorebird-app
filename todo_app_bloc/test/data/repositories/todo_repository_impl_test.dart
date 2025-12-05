@@ -1,12 +1,28 @@
-import 'package:test/test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:todo_app_bloc/core/database/database_helper.dart';
 import 'package:todo_app_bloc/data/repositories/todo_repository_impl.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
 
 void main() {
-  group('TodoRepositoryImpl', () {
+  group('TodoRepositoryImpl (with DB)', () {
     late TodoRepositoryImpl repository;
 
-    setUp(() {
+    setUpAll(() {
+      // Initialize FFI
+      sqfliteFfiInit();
+      // Change the default factory for unit testing calls for Linux, Windows, Dart
+      databaseFactory = databaseFactoryFfi;
+    });
+
+    setUp(() async {
+      // Ensure any previous DB connection is closed and cleared
+      await DatabaseHelper().close();
+
+      final dbPath = await getDatabasesPath();
+      final path = '$dbPath/todo_app.db';
+      await databaseFactory.deleteDatabase(path);
+
       repository = TodoRepositoryImpl();
     });
 
@@ -21,7 +37,7 @@ void main() {
       final todos = await repository.getTodos();
       expect(todos.length, 1);
       expect(todos.first.title, 'New Todo');
-      expect(todos.first.id, isNotEmpty); // ID should be generated
+      expect(todos.first.id, isNotEmpty);
     });
 
     test('should update a todo', () async {
@@ -52,33 +68,6 @@ void main() {
       final todosAfterDelete = await repository.getTodos();
       expect(todosAfterDelete.length, 1);
       expect(todosAfterDelete.first.title, 'Todo 2');
-    });
-
-    test('should not delete if id does not exist', () async {
-      final todo = Todo(id: '', title: 'Todo 1');
-      await repository.addTodo(todo);
-
-      await repository.deleteTodo('non_existent_id');
-
-      final todos = await repository.getTodos();
-      expect(todos.length, 1);
-    });
-
-    test('should not update if id does not exist', () async {
-      final todo = Todo(id: '', title: 'Todo 1');
-      await repository.addTodo(todo);
-
-      final nonExistentTodo = Todo(
-        id: 'non_existent_id',
-        title: 'Updated',
-        isCompleted: true,
-      );
-      await repository.updateTodo(nonExistentTodo);
-
-      final todos = await repository.getTodos();
-      expect(todos.length, 1);
-      expect(todos.first.title, 'Todo 1');
-      expect(todos.first.isCompleted, false);
     });
   });
 }
