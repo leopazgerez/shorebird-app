@@ -3,7 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
 import 'package:todo_app_bloc/domain/repositories/todo_repository.dart';
-import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
+import 'package:todo_app_bloc/presentation/bloc/todo/todo_bloc.dart';
 
 // Mock class for TodoRepository
 class MockTodoRepository extends Mock implements TodoRepository {}

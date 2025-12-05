@@ -1,14 +1,14 @@
-import 'dart:async'; // Necesario para Completer
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_app_bloc/core/navigation/navigation_service.dart';
 import 'package:todo_app_bloc/core/utils/api_handler.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
+import 'package:todo_app_bloc/presentation/bloc/todo/todo_bloc.dart';
 
 class TodoDetailScreen extends StatefulWidget {
-  final Todo? todo; // If null, creating new task
+  final Todo? todo;
 
   const TodoDetailScreen({super.key, this.todo});
 
@@ -53,15 +53,15 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
       return;
     }
 
-    // Usamos el ApiHandler para gestionar la visualización (Loading -> Success/Error)
     ApiHandler.executeAction(
       context: context,
       action: () {
-        // Creamos un Completer para enlazar el evento del Bloc con el futuro que espera el dialogo
         final completer = Completer<void>();
-        
+
         if (widget.todo == null) {
-          context.read<TodoBloc>().add(AddTodo(title, description, completer: completer));
+          context.read<TodoBloc>().add(
+            AddTodo(title, description, completer: completer),
+          );
         } else {
           context.read<TodoBloc>().add(
             UpdateTodo(
@@ -70,11 +70,10 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
             ),
           );
         }
-        
+
         return completer.future;
       },
       onSuccess: (_) {
-        // Al terminar exitosamente, permitimos salir y volvemos
         setState(() {
           _canPop = true;
         });
@@ -83,11 +82,9 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
         });
       },
       onError: (error) {
-        // Podemos mostrar un snackbar extra o simplemente dejar que el dialog muestre el error
-        // El ApiHandler ya muestra visualmente que falló.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al guardar: $error')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error al guardar: $error')));
       },
     );
   }
@@ -96,23 +93,22 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
     if (_hasChanges) {
       final shouldPop = await showDialog<bool>(
         context: context,
-        builder:
-            (context) => AlertDialog(
-              title: const Text('¿Descartar cambios?'),
-              content: const Text(
-                'Tienes cambios sin guardar. ¿Estás seguro de que quieres salir?',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('Cancelar'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Salir'),
-                ),
-              ],
+        builder: (context) => AlertDialog(
+          title: const Text('¿Descartar cambios?'),
+          content: const Text(
+            'Tienes cambios sin guardar. ¿Estás seguro de que quieres salir?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancelar'),
             ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Salir'),
+            ),
+          ],
+        ),
       );
 
       if (shouldPop == true) {

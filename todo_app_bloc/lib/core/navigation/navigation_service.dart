@@ -14,7 +14,8 @@ class NavigationService {
   static final NavigationService instance = NavigationService._();
   NavigationService._();
 
-  final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>();
 
   late final GoRouter router;
 
@@ -53,12 +54,11 @@ class NavigationService {
               path: AppRoutes.detail,
               name: AppRoutes.detailName,
               builder: (context, state) {
-                // Manejo de parámetros "extra" (objeto complejo)
                 final todo = state.extra as Todo?;
                 return TodoDetailScreen(todo: todo);
               },
             ),
-             GoRoute(
+            GoRoute(
               path: AppRoutes.trash,
               name: AppRoutes.trashName,
               builder: (context, state) => const TrashScreen(),
@@ -69,59 +69,41 @@ class NavigationService {
     );
   }
 
-  // --- Métodos de Navegación Semánticos ---
-
-  /// Navegar a una ruta específica.
   void go(String routeName, {Object? extra}) {
     router.goNamed(routeName, extra: extra);
   }
 
-  /// Navegar a Login limpiando el stack (logout).
   void goToLogin() {
-    // goNamed limpia el stack porque Login es ruta raíz en nuestra configuración
-    // o simplemente usamos go(AppRoutes.login)
     router.goNamed(AppRoutes.loginName);
   }
 
-  /// Navegar a Home.
   void goToHome() {
     router.goNamed(AppRoutes.homeName);
   }
 
-  /// Navegar a Detalle (Add/Edit).
-  /// Retorna un Future que se completa cuando se hace pop con resultado.
   Future<dynamic> goToDetail({Todo? todo}) async {
-    // Usamos pushNamed para apilar la vista y poder esperar un resultado
     return router.pushNamed(AppRoutes.detailName, extra: todo);
   }
-  
-  /// Navegar a Papelera.
+
   Future<void> goToTrash() async {
     await router.pushNamed(AppRoutes.trashName);
   }
 
-  /// Volver atrás.
-  /// Si se provee [result], se retorna a la pantalla anterior.
   void goBack({dynamic result}) {
     if (router.canPop()) {
       router.pop(result);
     }
   }
 
-  /// Reemplazar la ruta actual.
   void replace(String routeName, {Object? extra}) {
     router.replaceNamed(routeName, extra: extra);
   }
 
-  /// Limpiar stack y navegar (similar a pushAndRemoveUntil).
-  /// En GoRouter, usar `go` hacia una ruta raíz efectivamente resetea el stack
-  /// visualmente para esa rama.
   void clearStackAndNavigate(String routeName) {
     router.goNamed(routeName);
   }
 }
 
-/// Clase auxiliar para convertir Stream a Listenable compatible con GoRouter
 class _GoRouterRefreshStream extends ChangeNotifier {
   _GoRouterRefreshStream(Stream<dynamic> stream) {
     notifyListeners();

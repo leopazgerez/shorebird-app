@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todo_app_bloc/core/utils/api_handler.dart';
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_event.dart';
 
@@ -30,12 +32,32 @@ class LoginScreen extends StatelessWidget {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
-                context.read<AuthBloc>().add(
-                      AuthLoginRequested(
-                        usernameController.text,
-                        passwordController.text,
-                      ),
+                ApiHandler.executeAction(
+                  context: context,
+                  action: () {
+                    final completer = Completer<void>();
+                    context.read<AuthBloc>().add(
+                          AuthLoginRequested(
+                            usernameController.text,
+                            passwordController.text,
+                            completer: completer,
+                          ),
+                        );
+                    return completer.future;
+                  },
+                  onSuccess: (_) {
+                    // El redirect del GoRouter en NavigationService se encargará de movernos
+                    // al Home al cambiar el estado a authenticated.
+                    // No necesitamos navegación explícita aquí necesariamente, 
+                    // pero si quisiéramos forzarla o mostrar mensaje:
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Bienvenido!')),
                     );
+                  },
+                  onError: (error) {
+                    // El dialog ya muestra error visualmente.
+                  },
+                );
               },
               child: const Text('Login'),
             ),

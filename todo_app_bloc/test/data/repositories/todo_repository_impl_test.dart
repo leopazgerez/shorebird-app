@@ -59,7 +59,7 @@ void main() {
       await repository.deleteTodo(todosBeforeDelete.first.id);
 
       final todosAfterDelete = await repository.getTodos();
-      // Length should be same because we fetch ALL todos in repo (BLoC filters)
+
       expect(todosAfterDelete.length, 1);
       expect(todosAfterDelete.first.isDeleted, true);
     });

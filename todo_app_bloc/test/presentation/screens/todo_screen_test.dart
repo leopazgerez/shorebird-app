@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
+import 'package:todo_app_bloc/presentation/bloc/todo/todo_bloc.dart';
 import 'package:todo_app_bloc/presentation/screens/todo_screen.dart';
 
 class MockTodoBloc extends MockBloc<TodoEvent, TodoState> implements TodoBloc {}

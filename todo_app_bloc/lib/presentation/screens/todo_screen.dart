@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_app_bloc/core/navigation/navigation_service.dart';
 import 'package:todo_app_bloc/core/utils/api_handler.dart';
 import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/presentation/bloc/todo_bloc.dart';
+import 'package:todo_app_bloc/presentation/bloc/todo/todo_bloc.dart';
 
 class TodoScreen extends StatelessWidget {
   const TodoScreen({super.key});
@@ -23,7 +23,7 @@ class TodoScreen extends StatelessWidget {
           ),
         ],
       ),
-      // Usamos BlocBuilder para obtener el estado y ApiHandler para construir la vista
+
       body: BlocBuilder<TodoBloc, TodoState>(
         builder: (context, state) {
           return ApiHandler.buildLoadView(
@@ -31,13 +31,14 @@ class TodoScreen extends StatelessWidget {
             errorMessage: state is TodoLoadFailure ? state.message : null,
             onRetry: () => context.read<TodoBloc>().add(const LoadTodos()),
             onSuccess: () {
-              // Aquí recuperamos los datos del estado exitoso
               final todos = (state is TodoLoadSuccess) ? state.todos : <Todo>[];
-              
+
               if (todos.isEmpty) {
-                return const Center(child: Text('Empieza añadiendo una tarea!'));
+                return const Center(
+                  child: Text('Empieza añadiendo una tarea!'),
+                );
               }
-              
+
               return ListView.builder(
                 itemCount: todos.length,
                 itemBuilder: (context, index) {

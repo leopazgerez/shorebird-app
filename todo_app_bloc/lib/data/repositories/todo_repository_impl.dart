@@ -21,7 +21,6 @@ class TodoRepositoryImpl implements TodoRepository {
 
   @override
   Future<void> deleteTodo(String id) async {
-    // Soft delete
     final db = await _databaseHelper.database;
     await db.update(
       'todos',
@@ -33,7 +32,6 @@ class TodoRepositoryImpl implements TodoRepository {
 
   @override
   Future<void> deleteTodoForever(String id) async {
-    // Hard delete
     final db = await _databaseHelper.database;
     await db.delete('todos', where: 'id = ?', whereArgs: [id]);
   }

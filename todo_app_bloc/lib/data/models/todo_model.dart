@@ -14,7 +14,7 @@ class TodoModel extends Todo {
       id: json['id'] as String,
       title: json['title'] as String,
       description: json['description'] as String? ?? '',
-      // SQLite stores bools as ints (0 or 1)
+
       isCompleted: (json['isCompleted'] as int) == 1,
       isDeleted: (json['isDeleted'] as int?) == 1,
     );
