@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todo_app_bloc/core/navigation/navigation_service.dart';
-import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/presentation/bloc/todo/todo_bloc.dart';
+import '../../core/navigation/navigation_service.dart';
+import '../../domain/entities/todo.dart';
+import '../bloc/todo/todo_bloc.dart';
 
 class TrashScreen extends StatelessWidget {
   const TrashScreen({super.key});

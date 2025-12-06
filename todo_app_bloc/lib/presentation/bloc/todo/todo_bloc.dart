@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/domain/repositories/todo_repository.dart';
+import '../../../domain/entities/todo.dart';
+import '../../../domain/repositories/todo_repository.dart';
 
 part 'todo_event.dart';
 part 'todo_state.dart';
@@ -100,11 +100,16 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
 
   Future<void> _loadData(Emitter<TodoState> emit) async {
     try {
-      final allTodos = await _todoRepository.getTodos();
+      final allTodos = await _todoRepository.getTodos(limit: 20, offset: 0);
       final filteredTodos = allTodos
           .where((t) => t.isDeleted == _showingTrash)
           .toList();
-      emit(TodoLoadSuccess(filteredTodos));
+      final hasReachedMax = filteredTodos.length < 20;
+      emit(TodoLoadSuccess(
+        todos: filteredTodos,
+        hasReachedMax: hasReachedMax,
+        currentPage: 0,
+      ));
     } catch (e) {
       emit(TodoLoadFailure(e.toString()));
     }

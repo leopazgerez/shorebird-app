@@ -36,14 +36,18 @@ void main() {
       'emits [TodoLoadInProgress, TodoLoadSuccess] when LoadTodos is added',
       build: () {
         when(
-          () => mockTodoRepository.getTodos(),
+          () => mockTodoRepository.getTodos(limit: any(named: 'limit'), offset: any(named: 'offset')),
         ).thenAnswer((_) async => const [Todo(id: '1', title: 'Test Todo')]);
         return todoBloc;
       },
       act: (bloc) => bloc.add(const LoadTodos()),
       expect: () => <TodoState>[
         TodoLoadInProgress(),
-        const TodoLoadSuccess([Todo(id: '1', title: 'Test Todo')]),
+        const TodoLoadSuccess(
+          todos: [Todo(id: '1', title: 'Test Todo')],
+          hasReachedMax: true,
+          currentPage: 0,
+        ),
       ],
     );
 
@@ -54,21 +58,26 @@ void main() {
           () => mockTodoRepository.addTodo(any()),
         ).thenAnswer((_) async => Future.value());
         when(
-          () => mockTodoRepository.getTodos(),
+          () => mockTodoRepository.getTodos(limit: any(named: 'limit'), offset: any(named: 'offset')),
         ).thenAnswer((_) async => const [Todo(id: '1', title: 'New Todo')]);
         return todoBloc;
       },
-      seed: () => const TodoLoadSuccess([]),
+      seed: () => const TodoLoadSuccess(todos: []),
       act: (bloc) => bloc.add(const AddTodo('New Todo', 'Desc')),
+      wait: const Duration(milliseconds: 600),
       expect: () => <TodoState>[
-        const TodoLoadSuccess([Todo(id: '1', title: 'New Todo')]),
+        const TodoLoadSuccess(
+          todos: [Todo(id: '1', title: 'New Todo')],
+          hasReachedMax: true,
+          currentPage: 0,
+        ),
       ],
     );
 
     blocTest<TodoBloc, TodoState>(
       'emits [TodoLoadSuccess] with filtered deleted todos',
       build: () {
-        when(() => mockTodoRepository.getTodos()).thenAnswer(
+        when(() => mockTodoRepository.getTodos(limit: any(named: 'limit'), offset: any(named: 'offset'))).thenAnswer(
           (_) async => const [
             Todo(id: '1', title: 'Active'),
             Todo(id: '2', title: 'Deleted', isDeleted: true),
@@ -79,7 +88,11 @@ void main() {
       act: (bloc) => bloc.add(const LoadTodos(showDeleted: false)),
       expect: () => <TodoState>[
         TodoLoadInProgress(),
-        const TodoLoadSuccess([Todo(id: '1', title: 'Active')]),
+        const TodoLoadSuccess(
+          todos: [Todo(id: '1', title: 'Active')],
+          hasReachedMax: true,
+          currentPage: 0,
+        ),
       ],
     );
   });

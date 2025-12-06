@@ -40,7 +40,7 @@ void main() {
         Todo(id: '1', title: 'Todo 1'),
         Todo(id: '2', title: 'Todo 2', isCompleted: true),
       ];
-      when(() => mockTodoBloc.state).thenReturn(const TodoLoadSuccess(todos));
+      when(() => mockTodoBloc.state).thenReturn(const TodoLoadSuccess(todos: todos));
 
       await tester.pumpWidget(
         BlocProvider<TodoBloc>.value(

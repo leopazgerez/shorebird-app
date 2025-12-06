@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todo_app_bloc/core/navigation/navigation_service.dart';
-import 'package:todo_app_bloc/data/repositories/todo_repository_impl.dart';
-import 'package:todo_app_bloc/domain/repositories/todo_repository.dart';
-import 'package:todo_app_bloc/presentation/bloc/auth/auth_bloc.dart';
-import 'package:todo_app_bloc/presentation/bloc/todo/todo_bloc.dart';
+import 'core/navigation/navigation_service.dart';
+import 'data/repositories/todo_repository_impl.dart';
+import 'domain/repositories/todo_repository.dart';
+import 'presentation/bloc/auth/auth_bloc.dart';
+import 'presentation/bloc/todo/todo_bloc.dart';
 
 void main() {
   runApp(const TodoApp());

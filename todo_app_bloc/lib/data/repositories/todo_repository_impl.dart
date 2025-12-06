@@ -1,7 +1,9 @@
-import 'package:todo_app_bloc/core/database/database_helper.dart';
-import 'package:todo_app_bloc/data/models/todo_model.dart';
-import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/domain/repositories/todo_repository.dart';
+import '../../core/database/database_helper.dart';
+import '../../core/errors/exceptions.dart' as app_exceptions;
+import '../models/todo_model.dart';
+import '../../domain/entities/todo.dart';
+import '../../domain/repositories/todo_repository.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 class TodoRepositoryImpl implements TodoRepository {
@@ -37,12 +39,47 @@ class TodoRepositoryImpl implements TodoRepository {
   }
 
   @override
-  Future<List<Todo>> getTodos() async {
-    final db = await _databaseHelper.database;
-    final List<Map<String, dynamic>> maps = await db.query('todos');
-    return List.generate(maps.length, (i) {
-      return TodoModel.fromJson(maps[i]);
-    });
+  Future<List<Todo>> getTodos({int? limit, int? offset}) async {
+    try {
+      final db = await _databaseHelper.database;
+      final List<Map<String, dynamic>> maps = await db.query(
+        'todos',
+        limit: limit,
+        offset: offset,
+        orderBy: 'id DESC',
+      );
+      return List.generate(maps.length, (i) {
+        return TodoModel.fromJson(maps[i]);
+      });
+    } on DatabaseException {
+      rethrow;
+    } catch (e) {
+      throw app_exceptions.RepositoryException(
+        'Failed to fetch todos',
+        code: 'FETCH_ERROR',
+        originalError: e,
+      );
+    }
+  }
+
+  @override
+  Future<int> getTodosCount({bool? showDeleted}) async {
+    try {
+      final db = await _databaseHelper.database;
+      final result = await db.rawQuery(
+        'SELECT COUNT(*) as count FROM todos${showDeleted != null ? ' WHERE isDeleted = ?' : ''}',
+        showDeleted != null ? [showDeleted ? 1 : 0] : null,
+      );
+      return result.first['count'] as int? ?? 0;
+    } on DatabaseException {
+      rethrow;
+    } catch (e) {
+      throw app_exceptions.RepositoryException(
+        'Failed to count todos',
+        code: 'COUNT_ERROR',
+        originalError: e,
+      );
+    }
   }
 
   @override

@@ -1,4 +1,4 @@
-import 'package:todo_app_bloc/domain/entities/todo.dart';
+import '../../domain/entities/todo.dart';
 
 class TodoModel extends Todo {
   const TodoModel({

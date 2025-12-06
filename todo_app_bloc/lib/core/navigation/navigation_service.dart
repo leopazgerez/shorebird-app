@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:todo_app_bloc/core/navigation/app_routes.dart';
-import 'package:todo_app_bloc/domain/entities/todo.dart';
-import 'package:todo_app_bloc/presentation/bloc/auth/auth_bloc.dart';
-import 'package:todo_app_bloc/presentation/bloc/auth/auth_state.dart';
-import 'package:todo_app_bloc/presentation/screens/login_screen.dart';
-import 'package:todo_app_bloc/presentation/screens/todo_detail_screen.dart';
-import 'package:todo_app_bloc/presentation/screens/todo_screen.dart';
-import 'package:todo_app_bloc/presentation/screens/trash_screen.dart';
+import 'app_routes.dart';
+import '../../domain/entities/todo.dart';
+import '../../presentation/bloc/auth/auth_bloc.dart';
+import '../../presentation/bloc/auth/auth_state.dart';
+import '../../presentation/screens/login_screen.dart';
+import '../../presentation/screens/todo_detail_screen.dart';
+import '../../presentation/screens/todo_screen.dart';
+import '../../presentation/screens/trash_screen.dart';
 
 class NavigationService {
   static final NavigationService instance = NavigationService._();
